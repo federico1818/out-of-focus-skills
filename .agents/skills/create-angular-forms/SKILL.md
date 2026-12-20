@@ -1,6 +1,6 @@
 ---
 name: create-angular-forms
-description: Rules for creating, editing o refactoring Angular forms.
+description: Rules for creating, editing or refactoring Angular forms.
 ---
 
 ## Create a dedicated component for each form
@@ -79,18 +79,41 @@ loginForm = form(this.loginModel);
 ```
 
 ```ts
-protected readonly form = new FormGroup({
-    username: new FormControl('', {
-        nonNullable: true,
-        validators: [
-            Validators.required,
-        ],
-    }),
-    password: new FormControl('', {
-        nonNullable: true,
-        validators: [
-            Validators.required,
-        ],
-    })
+import { Component, output } from '@angular/core'
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
+
+@Component({
+    imports: [ReactiveFormsModule],
+    selector: 'app-login-form',
+    styleUrl: './login-form.scss',
+    templateUrl: './login-form.component.html',
 })
+
+export class LoginFormComponent {
+    public readonly submitted = output<{ username: string; password: string }>()
+
+    protected readonly form = new FormGroup({
+        username: new FormControl('', {
+            nonNullable: true,
+            validators: [
+                Validators.required,
+            ],
+        }),
+        password: new FormControl('', {
+            nonNullable: true,
+            validators: [
+                Validators.required,
+            ],
+        }),
+    })
+
+    protected onSubmit(): void {
+        if (this.form.invalid) {
+            this.form.markAllAsTouched()
+            return
+        }
+
+        this.submitted.emit(this.form.getRawValue())
+    }
+}
 ```
